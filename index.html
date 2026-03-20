@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tap2Go - Smart Bus Transport</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0,0"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div class="phone-frame">
+        <div class="status-bar">
+          <span>6:46</span>
+          <div class="status-right">
+            <span class="material-symbols-rounded">signal_cellular_4_bar</span>
+            <span class="material-symbols-rounded">wifi</span>
+            <span class="battery-pill">32</span>
+          </div>
+        </div>
+
+        <main class="screen-stack">
+          <section id="screen-login" class="screen active">
+            <div class="login-branding">
+              <div class="login-logo-badge">
+                <img
+                  src="./Screenshot 2026-03-13 200413.png"
+                  alt="Tap2Go logo"
+                  class="login-logo-image"
+                />
+              </div>
+              <h1 class="login-title">Tap2Go</h1>
+              <p class="login-tagline">Travel smarter on every ride</p>
+            </div>
+
+            <div class="login-welcome">
+              <h2>Welcome back 👋</h2>
+              <p>Ready for your next ride?</p>
+            </div>
+
+            <div class="card form-card login-card">
+              <label class="field">
+                <span>Email or Phone</span>
+                <input
+                  id="loginIdentity"
+                  type="text"
+                  placeholder="Enter your email or phone number"
+                />
+              </label>
+              <label class="field">
+                <span>Password</span>
+                <input id="loginPassword" type="password" placeholder="••••••••" />
+              </label>
+
+              <button id="loginBtn" class="btn btn-primary large tap-btn">Continue</button>
+
+              <p class="muted centered login-secondary">
+                New to Tap2Go?
+                <a href="#" id="signupLink">Create an account</a>
+              </p>
+
+              <div class="login-divider">
+                <span></span>
+                <span>or continue with</span>
+                <span></span>
+              </div>
+
+              <div class="login-alt-row">
+                <button id="googleLoginBtn" class="btn btn-outline login-alt-btn">
+                  <span class="material-symbols-rounded">account_circle</span>
+                  <span>Google</span>
+                </button>
+                <button id="otpBtn" class="btn btn-outline login-alt-btn">
+                  <span class="material-symbols-rounded">sms</span>
+                  <span>Phone OTP</span>
+                </button>
+              </div>
+            </div>
+
+            <p class="login-footer subtle centered">
+              Secure smart travel for your city.
+            </p>
+          </section>
+
+          <section id="screen-home" class="screen">
+            <header class="page-header home-header">
+              <div class="home-title-row">
+                <img
+                  src="./Screenshot 2026-03-13 200413.png"
+                  alt="Tap2Go logo"
+                  class="tap2go-logo-inline"
+                />
+                <div class="home-title-text">
+                  <span class="home-app-name">Tap2Go</span>
+                  <span class="home-tagline">Travel Smarter</span>
+                </div>
+              </div>
+              <p class="home-welcome">Welcome back, Donald Trump</p>
+            </header>
+
+            <article class="card current-stop-card">
+              <h3>Current Stop</h3>
+              <p id="currentStopDisplay" class="subtle current-stop-display">Teen Hath Naka</p>
+              <label class="route-select-wrap" for="currentStopSelect">
+                <span>Select your boarding stop</span>
+                <select id="currentStopSelect"></select>
+              </label>
+            </article>
+
+            <article class="card quick-action-card">
+              <h3>Quick Action</h3>
+              <button id="quickTapBtn" class="btn btn-primary large tap-btn">
+                Tap In / Tap Out
+              </button>
+              <div class="recommended-bus">
+                <span class="recommend-title">Recommended Bus</span>
+                <h4>Route C-42</h4>
+                <p id="recommendedBusMeta" class="subtle">
+                  Low crowd • 18 seats available • Arriving in 4 min
+                </p>
+              </div>
+            </article>
+
+            <article class="card live-crowd-card">
+              <div class="row spread align-top">
+                <div>
+                  <h3>Live Crowd</h3>
+                  <p class="metric-label">Current occupancy</p>
+                </div>
+                <span id="homeCrowdBadge" class="pill medium">Medium</span>
+              </div>
+              <div class="metric-row">
+                <p class="metric metric-large">58%</p>
+              </div>
+              <div class="progress-track slim animated">
+                <div class="progress-fill gradient"></div>
+              </div>
+            </article>
+
+            <article class="card seat-card">
+              <div class="row spread align-center">
+                <h3>Seat Availability</h3>
+                <span class="material-symbols-rounded seat-icon">event_seat</span>
+              </div>
+              <p class="metric metric-large">18 Seats</p>
+              <p class="metric-label">Available right now</p>
+            </article>
+
+            <article class="card fare-card">
+              <h3>Fare Estimate</h3>
+              <div class="fare-grid">
+                <label class="route-select-wrap" for="fareStartStop">
+                  <span>Start Stop</span>
+                  <select id="fareStartStop"></select>
+                </label>
+                <label class="route-select-wrap" for="fareEndStop">
+                  <span>Destination Stop</span>
+                  <select id="fareEndStop"></select>
+                </label>
+              </div>
+              <p id="fareRoutePreview" class="subtle fare-route-preview">
+                Thane Station → Ghatkopar Bus Depot
+              </p>
+              <div class="fare-stats">
+                <div class="fare-stat">
+                  <span>Distance</span>
+                  <strong id="fareDistance">14 km</strong>
+                </div>
+                <div class="fare-stat">
+                  <span>Estimated Fare</span>
+                  <strong id="fareAmount">₹25</strong>
+                </div>
+                <div class="fare-stat">
+                  <span>Travel Time</span>
+                  <strong id="fareTravelTime">32 mins</strong>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <h3>Nearby Bus Stops</h3>
+              <p id="nearbyCurrentStopSummary" class="subtle">
+                Boarding from Teen Hath Naka • Bus arriving in 4 min
+              </p>
+              <ul id="nearbyStopsList" class="stop-list nearby-countdown-list">
+                <li>
+                  <span>Thane Station</span>
+                  <span id="stopCountdownThane">Bus arriving in 2 min</span>
+                </li>
+                <li>
+                  <span>Teen Hath Naka</span>
+                  <span id="stopCountdownTeenHath">Bus arriving in 5 min</span>
+                </li>
+                <li>
+                  <span>Mulund Check Naka</span>
+                  <span id="stopCountdownMulund">Bus arriving in 8 min</span>
+                </li>
+              </ul>
+            </article>
+            <article class="card insight-card">
+              <h3>Today's Travel Insight</h3>
+              <p id="travelInsightText" class="subtle">
+                Morning buses between 8–10 AM have high occupancy.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>Upcoming Buses</h3>
+              <div class="bus-item">
+                <div>
+                  <h4>Route C-42 | Thane Station → Sion Bus Depot</h4>
+                  <p>BEST-MH-01-C42</p>
+                </div>
+                <div class="right-meta">
+                  <strong>11 min</strong>
+                  <span>Medium crowd</span>
+                </div>
+              </div>
+            </article>
+
+          </section>
+
+          <section id="screen-status" class="screen">
+            <header class="page-header">
+              <h1>Bus Status</h1>
+              <p>Route C-42 | Thane Station → Sion Bus Depot</p>
+            </header>
+
+            <article class="card">
+              <div class="row spread align-top">
+                <h3>Live Crowd Density</h3>
+                <span id="statusCrowdBadge" class="pill medium">Medium</span>
+              </div>
+              <p id="statusOccupancyText" class="metric">58% occupancy</p>
+              <div class="progress-track animated">
+                <div id="statusOccupancyFill" class="progress-fill"></div>
+              </div>
+              <div class="crowd-indicator-row">
+                <span class="crowd-chip"><span class="dot green"></span>Low</span>
+                <span class="crowd-chip"><span class="dot amber"></span>Medium</span>
+                <span class="crowd-chip"><span class="dot red"></span>High</span>
+              </div>
+            </article>
+
+            <article class="card">
+              <h3>Seat Availability</h3>
+              <p class="metric">18 seats left</p>
+              <p class="subtle">ETA: 6 mins</p>
+            </article>
+            <article class="card">
+              <h3>Crowd Prediction</h3>
+              <ul id="crowdPredictionList" class="prediction-list">
+                <li><span>Kanjurmarg Station</span><span class="pill medium">Medium</span></li>
+                <li><span>Vikhroli Station</span><span class="pill high">High</span></li>
+                <li><span>Ghatkopar Depot</span><span class="pill low">Low</span></li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <h3>Next Stops</h3>
+              <ul class="timeline">
+                <li><span class="dot green"></span><span>Kanjurmarg Station</span><span>+4 min</span></li>
+                <li><span class="dot green"></span><span>Vikhroli Station</span><span>+8 min</span></li>
+                <li><span class="dot green"></span><span>Ghatkopar Bus Depot</span><span>+12 min</span></li>
+              </ul>
+            </article>
+          </section>
+
+          <section id="screen-tap" class="screen">
+            <header class="page-header">
+              <h1>Tap In / Tap Out</h1>
+              <p>Scan bus QR to start or end your journey</p>
+            </header>
+
+            <article class="card">
+              <div id="scannerFrame" class="qr-frame">
+                <div class="qr-corner tl"></div>
+                <div class="qr-corner tr"></div>
+                <div class="qr-corner bl"></div>
+                <div class="qr-corner br"></div>
+                <div class="scan-glow"></div>
+                <div class="scan-line"></div>
+                <div id="tapConfirmPulse" class="tap-confirm-pulse"></div>
+                <span>QR Scanner Frame</span>
+              </div>
+              <button id="tapActionBtn" class="btn btn-primary large">
+                Tap Out (Simulate Scan)
+              </button>
+              <p id="tapStatusText" class="subtle centered">
+                Tap In successful • Bus BEST-MH-01-C42
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>Journey Summary</h3>
+              <p class="subtle">Route: Route C-42 | Thane Station → Sion Bus Depot</p>
+              <p class="subtle">Tap In: Thane Station</p>
+              <p id="journeyState" class="subtle">Status: Active</p>
+              <p id="journeyTimer" class="subtle">Journey Time: 12 minutes</p>
+              <p id="estimatedFareText" class="subtle">Estimated Fare: ₹18</p>
+              <p id="fareText" class="metric small"></p>
+            </article>
+          </section>
+
+          <section id="screen-route" class="screen">
+            <header class="page-header">
+              <h1>Bus Route</h1>
+              <p id="routeScreenSubtitle">Route C-42 | Thane Station → Sion Bus Depot</p>
+            </header>
+            <article class="card route-picker-card">
+              <h3>Choose Route</h3>
+              <label class="route-select-wrap" for="routeSelect">
+                <span>Sample routes</span>
+                <select id="routeSelect">
+                  <option value="C-42">Route C-42 | Thane Station → Sion Bus Depot</option>
+                </select>
+              </label>
+            </article>
+
+            <article class="card">
+              <div id="routeInlineMap" class="live-route-map route-inline-map"></div>
+              <p id="routeLocationText" class="subtle">
+                Current bus location: 28.6294, 77.2188
+              </p>
+              <p id="routeLiveMeta" class="subtle">
+                Crowd: Medium • Passengers: 36 • Seats available: 9
+              </p>
+              <button id="openRouteMapBtn" class="btn btn-primary">
+                Open Live Map
+              </button>
+            </article>
+
+            <article class="card">
+              <h3>Upcoming Stops</h3>
+              <ul id="routeStopsList" class="timeline route-timeline">
+                <li><span class="dot green"></span><span>Bhandup Station</span><span>Now</span></li>
+                <li><span class="dot blue"></span><span>Kanjurmarg Station</span><span>+4 min</span></li>
+                <li><span class="dot blue"></span><span>Vikhroli Station</span><span>+8 min</span></li>
+                <li><span class="dot blue"></span><span>Ghatkopar Bus Depot</span><span>+12 min</span></li>
+              </ul>
+            </article>
+          </section>
+          <section id="screen-route-map" class="screen">
+            <header class="page-header">
+              <h1>Bus Route Map</h1>
+              <p id="routeMapSubtitle">Route C-42 | Thane Station → Sion Bus Depot</p>
+            </header>
+            <article class="card">
+              <div id="liveRouteMap" class="live-route-map"></div>
+              <p id="routeMapLiveText" class="subtle">
+                Live bus tracking enabled for Mumbai BEST route C-42
+              </p>
+            </article>
+            <article class="card">
+              <h3>Map Highlights</h3>
+              <ul id="mapStopLegend" class="timeline route-timeline">
+                <li>
+                  <span class="dot green"></span>
+                  <span>Stops are loaded from route data</span>
+                  <span>Live</span>
+                </li>
+                <li>
+                  <span class="dot blue"></span>
+                  <span>Tap stop markers for ETA and route info</span>
+                  <span>Popup</span>
+                </li>
+              </ul>
+            </article>
+            <button id="backToRouteBtn" class="btn btn-primary">Back to Route Details</button>
+          </section>
+          <section id="screen-history" class="screen">
+            <header class="page-header">
+              <h1>Travel History</h1>
+              <p>Your previous Tap2Go journeys</p>
+            </header>
+
+            <article class="card history-card">
+              <h3>Route C-42</h3>
+              <div class="history-details">
+                <div class="history-detail">
+                  <span>Date</span>
+                  <strong>5 March 2026</strong>
+                </div>
+                <div class="history-detail">
+                  <span>Fare Paid</span>
+                  <strong>₹20</strong>
+                </div>
+                <div class="history-detail">
+                  <span>Start Stop</span>
+                  <strong>Thane Station</strong>
+                </div>
+                <div class="history-detail">
+                  <span>End Stop</span>
+                  <strong>Sion Depot</strong>
+                </div>
+              </div>
+            </article>
+
+            <article class="card history-card">
+              <h3>Route C-42</h3>
+              <div class="history-details">
+                <div class="history-detail">
+                  <span>Date</span>
+                  <strong>3 March 2026</strong>
+                </div>
+                <div class="history-detail">
+                  <span>Fare Paid</span>
+                  <strong>₹25</strong>
+                </div>
+                <div class="history-detail">
+                  <span>Start Stop</span>
+                  <strong>Mulund Station</strong>
+                </div>
+                <div class="history-detail">
+                  <span>End Stop</span>
+                  <strong>Sion Bus Depot</strong>
+                </div>
+              </div>
+            </article>
+
+            <article class="card history-card">
+              <h3>Route C-42</h3>
+              <div class="history-details">
+                <div class="history-detail">
+                  <span>Date</span>
+                  <strong>28 February 2026</strong>
+                </div>
+                <div class="history-detail">
+                  <span>Fare Paid</span>
+                  <strong>₹18</strong>
+                </div>
+                <div class="history-detail">
+                  <span>Start Stop</span>
+                  <strong>Bhandup Station</strong>
+                </div>
+                <div class="history-detail">
+                  <span>End Stop</span>
+                  <strong>Ghatkopar Bus Depot</strong>
+                </div>
+              </div>
+            </article>
+            <button id="historyBackToProfileBtn" class="btn btn-outline">
+              Back to Profile
+            </button>
+          </section>
+
+          <section id="screen-profile" class="screen">
+            <header class="page-header">
+              <h1>Profile</h1>
+            </header>
+
+            <div class="profile-logo-strip">
+              <img
+                src="./Screenshot 2026-03-13 200413.png"
+                alt="Tap2Go logo"
+                class="tap2go-logo-profile"
+              />
+            </div>
+
+            <article class="card wallet-card">
+              <div class="row spread align-center">
+                <div>
+                  <p class="wallet-label">Wallet Balance</p>
+                  <p id="walletBalanceText" class="wallet-amount">₹120</p>
+                </div>
+                <button id="walletRechargeBtn" class="btn btn-primary btn-inline wallet-recharge-btn">
+                  Recharge Wallet
+                </button>
+              </div>
+              <div id="walletRechargeOptions" class="wallet-recharge-options">
+                <button class="wallet-amount-option" data-amount="50">₹50</button>
+                <button class="wallet-amount-option" data-amount="100">₹100</button>
+                <button class="wallet-amount-option" data-amount="200">₹200</button>
+                <button class="wallet-amount-option" data-amount="500">₹500</button>
+              </div>
+            </article>
+
+            <article class="card cashback-card">
+              <div class="row align-center">
+                <span class="material-symbols-rounded cashback-icon">savings</span>
+                <div>
+                  <h3>Cashback Rewards</h3>
+                  <p class="subtle">
+                    Get 5% cashback when you pay using the Tap2Go wallet.
+                  </p>
+                </div>
+              </div>
+            </article>
+
+            <article class="card payment-card">
+              <div class="row align-center">
+                <span class="material-symbols-rounded payment-icon">account_balance_wallet</span>
+                <div>
+                  <h3>Tap2Go Payments</h3>
+                  <p class="subtle">Secure in-app payment for every ride.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="card profile-card">
+              <div>
+                <h3>Donald Trump</h3>
+                <p class="subtle">aarav@tap2go.in</p>
+                <p class="subtle">Role: commuter</p>
+                <p class="wallet">
+                  Wallet Balance:
+                  <span id="walletBalanceInline">₹120</span>
+                </p>
+              </div>
+              <div class="avatar">
+                <span class="material-symbols-rounded">account_circle</span>
+              </div>
+            </article>
+
+            <article class="card">
+              <h3>Switch Role</h3>
+              <div class="segmented">
+                <button id="roleCommuterBtn" class="seg active">Commuter</button>
+                <button id="roleConductorBtn" class="seg">Conductor</button>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="row spread align-center">
+                <h3>Recent Trips</h3>
+                <button id="openHistoryBtn" class="btn btn-outline btn-inline">
+                  View All
+                </button>
+              </div>
+              <ul class="recent-trips-list">
+                <li>
+                  <div>
+                    <h4>Route C-42</h4>
+                    <p>Thane Station → Ghatkopar</p>
+                  </div>
+                  <strong>₹20</strong>
+                </li>
+                <li>
+                  <div>
+                    <h4>Route C-42</h4>
+                    <p>Mulund Station → Sion Depot</p>
+                  </div>
+                  <strong>₹22</strong>
+                </li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <h3>Travel Summary</h3>
+              <div class="profile-summary-grid">
+                <div class="summary-tile">
+                  <span>Total Trips</span>
+                  <strong>24</strong>
+                </div>
+                <div class="summary-tile">
+                  <span>Total Travel Spend</span>
+                  <strong>₹420</strong>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <h3>Saved Routes</h3>
+              <ul class="saved-list">
+                <li>• Route C-42</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <h3>Settings</h3>
+              <ul class="settings-list">
+                <li><span>Dark Mode</span><span class="setting-state">On</span></li>
+                <li><span>Notifications</span><span class="setting-state">Enabled</span></li>
+                <li><span>Help</span><span class="setting-state">Open</span></li>
+              </ul>
+            </article>
+          </section>
+
+          <section id="screen-conductor" class="screen">
+            <header class="page-header">
+              <h1>Conductor Dashboard</h1>
+              <p>Route C-42 | Thane Station → Sion Bus Depot</p>
+            </header>
+
+            <article class="card stats-grid">
+              <div class="stat-tile">
+                <span>Total Passengers</span>
+                <strong>41</strong>
+              </div>
+              <div class="stat-tile">
+                <span>Occupancy</span>
+                <strong>58%</strong>
+              </div>
+              <div class="stat-tile">
+                <span>Active Trips</span>
+                <strong>33</strong>
+              </div>
+              <div class="stat-tile">
+                <span>Fare Collected</span>
+                <strong>₹1,482</strong>
+              </div>
+            </article>
+
+            <article class="card warning-card">
+              <div class="row spread align-center">
+                <h3>Passengers not tapped in</h3>
+                <span class="pill high">4</span>
+              </div>
+              <ul class="flag-list">
+                <li><span>Riya Sharma</span><span>Seat 14</span></li>
+                <li><span>Mohit Verma</span><span>Seat 21</span></li>
+                <li><span>Sana Khan</span><span>Seat 6</span></li>
+                <li><span>Kunal Das</span><span>Standing</span></li>
+              </ul>
+            </article>
+
+            <article class="card attention-card">
+              <div class="row spread align-center">
+                <h3>Forgot to tap out</h3>
+                <span class="pill medium">3</span>
+              </div>
+              <ul class="flag-list">
+                <li><span>Anita Rao</span><span>Last stop: Civil Lines</span></li>
+                <li><span>Rahul Jain</span><span>Last stop: Patel Chowk</span></li>
+                <li><span>Vikram Singh</span><span>Last stop: AIIMS</span></li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <h3>Passenger Register</h3>
+              <ul class="passenger-list">
+                <li>
+                  <span>Passenger</span>
+                  <span>Tap In</span>
+                  <span>Tap Out</span>
+                </li>
+                <li>
+                  <span>Donald Trump</span>
+                  <span class="ok">✓</span>
+                  <span class="pending">Pending</span>
+                </li>
+                <li>
+                  <span>Neha Gupta</span>
+                  <span class="ok">✓</span>
+                  <span class="ok">✓</span>
+                </li>
+                <li>
+                  <span>Riya Sharma</span>
+                  <span class="warn">Missing</span>
+                  <span class="pending">Pending</span>
+                </li>
+              </ul>
+            </article>
+
+            <button id="backToCommuterBtn" class="btn btn-primary">
+              Back to Commuter App
+            </button>
+          </section>
+        </main>
+
+        <nav id="bottomNav" class="bottom-nav">
+          <button data-screen="home" class="tab active">
+            <span class="material-symbols-rounded">home</span>
+            <span>Home</span>
+          </button>
+          <button data-screen="status" class="tab">
+            <span class="material-symbols-rounded">monitoring</span>
+            <span>Status</span>
+          </button>
+          <button data-screen="tap" class="tab tab-tap">
+            <span class="material-symbols-rounded">qr_code_scanner</span>
+            <span>Tap</span>
+          </button>
+          <button data-screen="route" class="tab">
+            <span class="material-symbols-rounded">map</span>
+            <span>Route</span>
+          </button>
+          <button data-screen="profile" class="tab">
+            <span class="material-symbols-rounded">person</span>
+            <span>Profile</span>
+          </button>
+        </nav>
+
+        <section id="loginIntroOverlay" class="intro-overlay" aria-hidden="true">
+          <div class="intro-container">
+            <div class="intro-logo">Tap2Go</div>
+
+            <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet">
+              <path
+                class="intro-route"
+                d="M 40 140 Q 140 80 260 140 Q 340 180 360 140"
+                stroke-dashoffset="1000"
+                stroke-dasharray="1000"
+              />
+
+              <g class="intro-bus" transform="translate(0, -20)">
+                <rect x="0" y="60" width="100" height="40" rx="6" fill="#3B82F6" />
+                <rect x="10" y="65" width="20" height="15" fill="#60A5FA" />
+                <rect x="40" y="65" width="20" height="15" fill="#60A5FA" />
+                <rect x="70" y="65" width="20" height="15" fill="#60A5FA" />
+                <circle cx="25" cy="100" r="12" fill="#1F2937" />
+                <circle cx="75" cy="100" r="12" fill="#1F2937" />
+              </g>
+
+              <g class="intro-pin intro-pin-1" transform="translate(120, 100)">
+                <circle cx="0" cy="0" r="10" fill="#10B981" />
+                <circle cx="0" cy="-18" r="6" fill="#10B981" />
+                <circle cx="0" cy="-18" r="3" fill="white" />
+              </g>
+              <g class="intro-pin intro-pin-2" transform="translate(200, 90)">
+                <circle cx="0" cy="0" r="10" fill="#10B981" />
+                <circle cx="0" cy="-18" r="6" fill="#10B981" />
+                <circle cx="0" cy="-18" r="3" fill="white" />
+              </g>
+              <g class="intro-pin intro-pin-3" transform="translate(280, 110)">
+                <circle cx="0" cy="0" r="10" fill="#10B981" />
+                <circle cx="0" cy="-18" r="6" fill="#10B981" />
+                <circle cx="0" cy="-18" r="3" fill="white" />
+              </g>
+            </svg>
+
+            <div class="intro-tagline">Smart Bus Travel</div>
+          </div>
+        </section>
+      </div>
+      <p id="toast" class="toast"></p>
+    </div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
