@@ -1,0 +1,85 @@
+{
+  "routes": [
+    {
+      "route_number": "C-42",
+      "operator": "BEST",
+      "city": "Mumbai",
+      "start_stop": "Thane Station",
+      "end_stop": "Sion Bus Depot",
+      "stops": [
+        {
+          "name": "Thane Station",
+          "lat": 19.1862,
+          "lng": 72.9758,
+          "arrival_time": "08:05 AM"
+        },
+        {
+          "name": "Teen Hath Naka",
+          "lat": 19.1961,
+          "lng": 72.9679,
+          "arrival_time": "08:11 AM"
+        },
+        {
+          "name": "Mulund Check Naka",
+          "lat": 19.1803,
+          "lng": 72.9614,
+          "arrival_time": "08:18 AM"
+        },
+        {
+          "name": "Mulund Station",
+          "lat": 19.1727,
+          "lng": 72.9572,
+          "arrival_time": "08:23 AM"
+        },
+        {
+          "name": "Nahur Station",
+          "lat": 19.1578,
+          "lng": 72.9419,
+          "arrival_time": "08:29 AM"
+        },
+        {
+          "name": "Bhandup Station",
+          "lat": 19.1454,
+          "lng": 72.9377,
+          "arrival_time": "08:35 AM"
+        },
+        {
+          "name": "Kanjurmarg Station",
+          "lat": 19.1307,
+          "lng": 72.9281,
+          "arrival_time": "08:41 AM"
+        },
+        {
+          "name": "Vikhroli Station",
+          "lat": 19.1125,
+          "lng": 72.9286,
+          "arrival_time": "08:48 AM"
+        },
+        {
+          "name": "Ghatkopar Bus Depot",
+          "lat": 19.0847,
+          "lng": 72.9094,
+          "arrival_time": "08:56 AM"
+        },
+        {
+          "name": "Sion Circle",
+          "lat": 19.0471,
+          "lng": 72.8642,
+          "arrival_time": "09:05 AM"
+        },
+        {
+          "name": "Sion Bus Depot",
+          "lat": 19.0498,
+          "lng": 72.8649,
+          "arrival_time": "09:12 AM"
+        }
+      ],
+      "live_data": {
+        "current_stop": "Bhandup Station",
+        "crowd_level": "Medium",
+        "passengers": 36,
+        "seats_available": 9
+      }
+    }
+  ]
+}
